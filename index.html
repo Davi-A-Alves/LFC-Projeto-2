@@ -1,0 +1,303 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f4f7fb">
+  <title>Gerador de cadeias com GLC</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #1e293b;
+      --muted: #64748b;
+      --line: #dbe3ef;
+      --paper: #ffffff;
+      --wash: #f4f7fb;
+      --blue: #315fcb;
+      --blue-dark: #2349a5;
+      --blue-pale: #eaf0ff;
+      --green: #13805c;
+      --red: #b54747;
+      --shadow: 0 16px 38px rgba(25, 48, 87, .08);
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: var(--wash); color: var(--ink); font: 16px/1.5 Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; }
+    header { padding: 36px 24px 31px; color: white; background: linear-gradient(120deg, #1f3e87, #396bd2); }
+    .hero, main { width: min(1120px, calc(100% - 32px)); margin: 0 auto; }
+    .eyebrow { margin: 0 0 8px; color: #d7e3ff; font-size: .77rem; font-weight: 750; letter-spacing: .12em; text-transform: uppercase; }
+    h1 { margin: 0; font-size: clamp(1.8rem, 4vw, 2.5rem); letter-spacing: -.035em; line-height: 1.15; }
+    .hero p:last-child { max-width: 720px; margin: 12px 0 0; color: #e4ecff; }
+    main { padding: 25px 0 50px; }
+    .workspace { display: grid; grid-template-columns: minmax(300px, .9fr) minmax(380px, 1.1fr); gap: 18px; align-items: start; }
+    .card { border: 1px solid var(--line); border-radius: 18px; background: var(--paper); box-shadow: var(--shadow); }
+    .panel { padding: 22px; }
+    h2 { margin: 0; font-size: 1.15rem; letter-spacing: -.02em; }
+    .intro { margin: 5px 0 17px; color: var(--muted); font-size: .92rem; }
+    label { display: block; margin: 14px 0 7px; font-size: .87rem; font-weight: 700; }
+    textarea, input { width: 100%; border: 1px solid #cbd5e1; border-radius: 10px; background: #fbfcff; color: var(--ink); font: inherit; }
+    textarea { min-height: 162px; padding: 13px 14px; resize: vertical; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: .96rem; line-height: 1.75; }
+    input { padding: 10px 12px; }
+    textarea:focus, input:focus { outline: 3px solid #bfd0ff; border-color: var(--blue); }
+    .fields { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .fields label { margin-top: 13px; }
+    .actions { display: flex; gap: 10px; margin-top: 17px; }
+    button { border: 0; border-radius: 10px; padding: 10px 14px; font: inherit; font-size: .91rem; font-weight: 720; cursor: pointer; transition: transform .12s ease, background .12s ease; }
+    button:hover { transform: translateY(-1px); }
+    button:focus-visible { outline: 3px solid #8eacff; outline-offset: 2px; }
+    .primary { flex: 1; color: white; background: var(--blue); }
+    .primary:hover { background: var(--blue-dark); }
+    .secondary { color: #284b9f; background: var(--blue-pale); }
+    .examples { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 17px; padding-top: 15px; border-top: 1px solid #edf1f7; }
+    .examples button { padding: 7px 10px; color: #42526b; background: #f1f4f8; font-size: .78rem; font-weight: 650; }
+    .hint { margin: 15px 0 0; padding: 11px 12px; border-radius: 10px; color: #485873; background: #f3f6fb; font-size: .83rem; }
+    .hint strong { color: var(--ink); }
+    .message { display: none; margin-top: 13px; padding: 10px 12px; border-radius: 10px; font-size: .88rem; }
+    .message.error { display: block; color: #8e3131; background: #fff0f0; }
+    .message.info { display: block; color: #38517d; background: #edf3ff; }
+    .result-head { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; }
+    .count { color: var(--muted); font-size: .84rem; }
+    .empty { display: grid; min-height: 222px; place-items: center; padding: 24px; color: var(--muted); text-align: center; }
+    .empty .spark { display: block; margin-bottom: 9px; color: var(--blue); font-size: 2.1rem; }
+    .word-list { display: grid; gap: 8px; max-height: 305px; margin-top: 15px; overflow: auto; }
+    .word { display: flex; justify-content: space-between; align-items: center; gap: 12px; width: 100%; padding: 10px 12px; border: 1px solid var(--line); color: var(--ink); background: white; text-align: left; }
+    .word.selected { border-color: #7394e7; background: #f1f5ff; }
+    .word .value { overflow-wrap: anywhere; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+    .word .tag { flex: 0 0 auto; color: var(--muted); font-size: .74rem; font-weight: 600; }
+    .derivation { margin-top: 20px; padding-top: 17px; border-top: 1px solid #edf1f7; }
+    .derivation h3 { margin: 0; font-size: .98rem; }
+    .derivation p { margin: 5px 0 11px; color: var(--muted); font-size: .82rem; }
+    .steps { display: grid; gap: 6px; max-height: 210px; overflow: auto; }
+    .step { display: grid; grid-template-columns: 30px minmax(0,1fr); gap: 8px; align-items: baseline; padding: 6px 8px; border-radius: 8px; background: #f7f9fc; }
+    .step-num { color: #7a879a; font-size: .74rem; }
+    .step-text { overflow-wrap: anywhere; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: .85rem; }
+    .step-text .nt { color: var(--blue); font-weight: 800; }
+    .concepts { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-top: 18px; }
+    .concept { padding: 15px 16px; border: 1px solid var(--line); border-radius: 14px; background: #fff; }
+    .concept b { display: block; margin-bottom: 4px; font-size: .88rem; }
+    .concept span { color: var(--muted); font-size: .82rem; }
+    footer { padding: 16px; color: var(--muted); font-size: .76rem; text-align: center; }
+    @media (max-width: 800px) { .workspace { grid-template-columns: 1fr; } .concepts { grid-template-columns: 1fr; } }
+    @media (max-width: 480px) { header { padding: 28px 0; } .hero, main { width: min(100% - 22px, 1120px); } .panel { padding: 17px; } .fields { grid-template-columns: 1fr; gap: 0; } .actions { flex-direction: column; } }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="hero">
+      <p class="eyebrow">Linguagens Formais e Computabilidade</p>
+      <h1>Gerador de cadeias com GLC</h1>
+      <p>Escreva uma gramática livre de contexto, sorteie derivações e acompanhe como cada palavra é formada.</p>
+    </div>
+  </header>
+
+  <main>
+    <section class="workspace" aria-label="Aplicação">
+      <div class="card panel">
+        <h2>1. Defina a gramática</h2>
+        <p class="intro">Uma produção por linha. O primeiro lado esquerdo é o símbolo inicial.</p>
+        <label for="grammar">Regras de produção</label>
+        <textarea id="grammar" spellcheck="false" aria-describedby="grammar-hint">S → aSb | ε</textarea>
+        <div class="fields">
+          <div><label for="amount">Quantidade de cadeias</label><input id="amount" type="number" min="1" max="30" value="8"></div>
+          <div><label for="limit">Máximo de passos por cadeia</label><input id="limit" type="number" min="1" max="500" value="40"></div>
+        </div>
+        <div class="actions">
+          <button class="primary" id="generate">Gerar cadeias</button>
+          <button class="secondary" id="clear">Limpar resultados</button>
+        </div>
+        <div class="examples" aria-label="Exemplos de gramática">
+          <button data-grammar="S → aSb | ε">aⁿbⁿ</button>
+          <button data-grammar="S → aS | bS | ε">(a|b)*</button>
+          <button data-grammar="S → aSa | bSb | a | b | ε">Palíndromos</button>
+        </div>
+        <p class="hint" id="grammar-hint"><strong>Notação:</strong> use uma letra maiúscula para cada não terminal (S, A, B), outros caracteres para terminais, <code>→</code> ou <code>-&gt;</code> para a seta e <code>|</code> para separar alternativas. Use <code>ε</code> para a palavra vazia. Espaços são ignorados.</p>
+        <div id="message" class="message" role="status" aria-live="polite"></div>
+      </div>
+
+      <div class="card panel" aria-live="polite">
+        <div class="result-head"><h2>2. Explore as derivações</h2><span class="count" id="count"></span></div>
+        <div id="empty" class="empty"><div><span class="spark">✳</span>As cadeias geradas aparecem aqui.<br>Selecione uma para ver sua derivação.</div></div>
+        <div id="word-list" class="word-list" hidden></div>
+        <div id="derivation" class="derivation" hidden>
+          <h3 id="selected-title">Derivação</h3>
+          <p>Cada linha aplica uma produção ao não terminal azul.</p>
+          <div id="steps" class="steps"></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="concepts" aria-label="Conceitos demonstrados">
+      <div class="concept"><b>Não terminais</b><span>Símbolos que ainda podem ser substituídos por uma produção.</span></div>
+      <div class="concept"><b>Derivação</b><span>Sequência de substituições que começa no símbolo inicial.</span></div>
+      <div class="concept"><b>Limite de passos</b><span>Interrompe uma tentativa longa; gramáticas recursivas podem não terminar.</span></div>
+    </section>
+  </main>
+  <footer>Gerador didático de cadeias — as escolhas de produção são aleatórias.</footer>
+
+  <script>
+    (() => {
+      const grammarInput = document.querySelector('#grammar');
+      const amountInput = document.querySelector('#amount');
+      const limitInput = document.querySelector('#limit');
+      const message = document.querySelector('#message');
+      const list = document.querySelector('#word-list');
+      const empty = document.querySelector('#empty');
+      const derivation = document.querySelector('#derivation');
+      const stepsNode = document.querySelector('#steps');
+      const countNode = document.querySelector('#count');
+      let results = [];
+
+      function parseGrammar(source) {
+        const rules = new Map();
+        const lines = source.split(/\r?\n/).map(line => line.trim()).filter(Boolean);
+        if (!lines.length) throw new Error('Escreva pelo menos uma regra de produção.');
+        for (const [index, line] of lines.entries()) {
+          const match = line.match(/^([A-Z])\s*(?:→|->)\s*(.*)$/u);
+          if (!match) throw new Error(`Linha ${index + 1}: use o formato S → aSb | ε.`);
+          const lhs = match[1];
+          const alternatives = match[2].split('|').map(part => part.trim());
+          if (alternatives.some(part => part === '')) throw new Error(`Linha ${index + 1}: há uma alternativa vazia. Escreva ε para representar a palavra vazia.`);
+          const parsed = alternatives.map(part => {
+            if (/^(?:ε|λ|epsilon)$/iu.test(part)) return [];
+            return Array.from(part.replace(/\s+/gu, ''));
+          });
+          rules.set(lhs, [...(rules.get(lhs) || []), ...parsed]);
+        }
+        const known = new Set(rules.keys());
+        for (const [lhs, alternatives] of rules) {
+          for (const rhs of alternatives) {
+            for (const symbol of rhs) {
+              if (/^[A-Z]$/u.test(symbol) && !known.has(symbol)) {
+                throw new Error(`O não terminal ${symbol} aparece em uma regra, mas não tem produção.`);
+              }
+            }
+          }
+        }
+        return { rules, start: lines[0].match(/^([A-Z])/u)[1] };
+      }
+
+      function derive(grammar, stepLimit) {
+        let word = [grammar.start];
+        const trace = [word.slice()];
+        for (let step = 0; step < stepLimit; step += 1) {
+          const position = word.findIndex(symbol => /^[A-Z]$/u.test(symbol));
+          if (position < 0) return { ok: true, word: word.join(''), trace };
+          const options = grammar.rules.get(word[position]);
+          const rhs = options[Math.floor(Math.random() * options.length)];
+          word = [...word.slice(0, position), ...rhs, ...word.slice(position + 1)];
+          trace.push(word.slice());
+        }
+        return word.some(symbol => /^[A-Z]$/u.test(symbol))
+          ? { ok: false, trace }
+          : { ok: true, word: word.join(''), trace };
+      }
+
+      function showMessage(text, kind = 'info') {
+        message.textContent = text;
+        message.className = `message ${kind}`;
+      }
+
+      function clearMessage() {
+        message.textContent = '';
+        message.className = 'message';
+      }
+
+      function displaySymbol(symbol) {
+        return symbol.length ? symbol.join('') : 'ε';
+      }
+
+      function renderDerivation(index) {
+        const result = results[index];
+        if (!result) return;
+        for (const [i, button] of [...list.children].entries()) button.classList.toggle('selected', i === index);
+        derivation.hidden = false;
+        document.querySelector('#selected-title').textContent = `Derivação da cadeia ${index + 1}`;
+        stepsNode.replaceChildren();
+        result.trace.forEach((symbols, stepIndex) => {
+          const row = document.createElement('div');
+          row.className = 'step';
+          const num = document.createElement('span');
+          num.className = 'step-num';
+          num.textContent = String(stepIndex);
+          const content = document.createElement('span');
+          content.className = 'step-text';
+          if (symbols.length === 0) {
+            content.textContent = 'ε';
+          } else {
+            symbols.forEach(symbol => {
+              const piece = document.createElement('span');
+              piece.textContent = symbol;
+              if (/^[A-Z]$/u.test(symbol)) piece.className = 'nt';
+              content.append(piece);
+            });
+          }
+          row.append(num, content);
+          stepsNode.append(row);
+        });
+      }
+
+      function renderResults() {
+        empty.hidden = results.length > 0;
+        list.hidden = results.length === 0;
+        list.replaceChildren();
+        countNode.textContent = results.length ? `${results.length} ${results.length === 1 ? 'cadeia' : 'cadeias'}` : '';
+        results.forEach((result, index) => {
+          const button = document.createElement('button');
+          button.className = 'word';
+          button.type = 'button';
+          button.setAttribute('aria-label', `Ver derivação da cadeia ${index + 1}: ${result.word || 'epsilon'}`);
+          const value = document.createElement('span');
+          value.className = 'value';
+          value.textContent = result.word || 'ε';
+          const tag = document.createElement('span');
+          tag.className = 'tag';
+          tag.textContent = `${result.trace.length - 1} ${result.trace.length - 1 === 1 ? 'passo' : 'passos'}`;
+          button.append(value, tag);
+          button.addEventListener('click', () => renderDerivation(index));
+          list.append(button);
+        });
+        if (results.length) renderDerivation(0);
+        else derivation.hidden = true;
+      }
+
+      document.querySelector('#generate').addEventListener('click', () => {
+        clearMessage();
+        try {
+          const grammar = parseGrammar(grammarInput.value);
+          const amount = Number(amountInput.value);
+          const stepLimit = Number(limitInput.value);
+          if (!Number.isInteger(amount) || amount < 1 || amount > 30) throw new Error('A quantidade deve ser um número inteiro entre 1 e 30.');
+          if (!Number.isInteger(stepLimit) || stepLimit < 1 || stepLimit > 500) throw new Error('O limite deve ser um número inteiro entre 1 e 500 passos.');
+          const generated = [];
+          let stopped = 0;
+          for (let i = 0; i < amount; i += 1) {
+            const result = derive(grammar, stepLimit);
+            if (result.ok) generated.push(result);
+            else stopped += 1;
+          }
+          results = generated;
+          renderResults();
+          if (stopped) showMessage(`${stopped} tentativa(s) atingiram o limite de passos e foram interrompidas. Aumente o limite ou tente novamente: uma gramática recursiva pode levar vários passos até terminar.`, 'info');
+          else if (!generated.length) showMessage('Nenhuma cadeia terminou dentro do limite. Tente novamente ou aumente o limite de passos.', 'info');
+        } catch (error) {
+          results = [];
+          renderResults();
+          showMessage(error.message, 'error');
+        }
+      });
+
+      document.querySelector('#clear').addEventListener('click', () => {
+        results = [];
+        clearMessage();
+        renderResults();
+      });
+
+      document.querySelectorAll('[data-grammar]').forEach(button => {
+        button.addEventListener('click', () => {
+          grammarInput.value = button.dataset.grammar;
+          clearMessage();
+        });
+      });
+    })();
+  </script>
+</body>
+</html>
