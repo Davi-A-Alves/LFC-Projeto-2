@@ -1,0 +1,19 @@
+# Gramáticas de exemplo (copie uma de cada vez)
+
+# a^n b^n
+S -> a S b | &
+
+# palíndromos sobre {a,b}
+S -> a S a | b S b | a | b | &
+
+# parênteses balanceados
+S -> ( S ) S | &
+
+# mesmo número de a e b
+S -> a S b S | b S a S | &
+
+# a^i b^j com i != j
+S -> A | B
+A -> a A | a C
+C -> a C b | &
+B -> B b | C b
