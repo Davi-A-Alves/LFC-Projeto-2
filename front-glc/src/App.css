@@ -1,0 +1,41 @@
+.app { max-width: 900px; margin: 0 auto; padding: 16px; overflow-x: hidden; }
+h1 { font-size: 1.3rem; }
+h2 { font-size: 1.15rem; }
+.abas { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 16px; }
+.aba { background: #232738; }
+.aba.ativa { background: #5b7cfa; color: #fff; }
+button { background: #5b7cfa; color: #fff; border: 0; border-radius: 6px; padding: 10px 14px; font: inherit; cursor: pointer; min-height: 44px; }
+button:disabled { opacity: 0.5; cursor: not-allowed; }
+button.secundario { background: #232738; border: 1px solid #3a4060; color: #e8eaf0; }
+button.secundario.ativo { border-color: #f5c542; color: #f5c542; }
+button:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-visible { outline: 3px solid #f5c542; outline-offset: 2px; }
+label { display: block; margin: 12px 0 4px; font-weight: 600; }
+textarea, input, select { width: 100%; background: #1b1e2b; color: #e8eaf0; border: 1px solid #3a4060; border-radius: 6px; padding: 10px; font: inherit; }
+textarea { font-family: ui-monospace, Consolas, monospace; resize: vertical; }
+input + button, textarea + button, .linha + button { margin-top: 12px; }
+.exemplos { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.rotulo { font-size: 0.85rem; color: #aab0c8; }
+.linha { display: grid; grid-template-columns: 1fr; gap: 0 12px; }
+@media (min-width: 600px) { .linha { grid-template-columns: repeat(3, 1fr); } }
+.erro { margin-top: 12px; padding: 12px; background: #4a1a22; border: 1px solid #ff6b7d; border-radius: 6px; color: #ffd0d6; }
+.bloco { background: #1b1e2b; border: 1px solid #3a4060; border-radius: 6px; padding: 12px; overflow-x: auto; font-family: ui-monospace, Consolas, monospace; }
+.visualizador { margin-top: 16px; }
+.caixa-svg { overflow: auto; background: #f4f5f8; border-radius: 6px; padding: 8px; max-width: 100%; }
+.controles { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 12px 0; }
+.contador { color: #aab0c8; }
+.estado-simulacao { display: flex; flex-wrap: wrap; gap: 16px; justify-content: space-between; }
+.cadeia { font-family: ui-monospace, Consolas, monospace; font-size: 1.4rem; margin: 4px 0 12px; word-break: break-all; }
+.letra { padding: 2px 4px; }
+.letra.lida { color: #7d84a0; }
+.letra.atual { background: #f5c542; color: #12141c; border-radius: 4px; }
+.transicao { font-family: ui-monospace, Consolas, monospace; margin: 4px 0; word-break: break-word; }
+.pilha { display: flex; flex-direction: column; gap: 4px; min-width: 110px; align-items: stretch; }
+.caixa { border: 2px solid #5b7cfa; border-radius: 4px; text-align: center; padding: 4px 12px; font-family: ui-monospace, Consolas, monospace; background: #1b1e2b; }
+.caixa.topo { border-color: #f5c542; }
+.pilha-vazia { color: #aab0c8; font-style: italic; }
+.resultado { font-size: 1.3rem; font-weight: 700; padding: 12px; border-radius: 6px; margin-top: 12px; }
+.resultado small { display: block; font-size: 0.9rem; font-weight: 400; }
+.resultado.aceita { background: #12391f; color: #6df29a; border: 1px solid #3fbf6c; }
+.resultado.rejeita { background: #4a1a22; color: #ff9aa8; border: 1px solid #ff6b7d; }
+.lista-cadeias { list-style: none; padding: 0; display: flex; flex-wrap: wrap; gap: 8px; }
+.lista-cadeias button { font-family: ui-monospace, Consolas, monospace; min-width: 44px; }

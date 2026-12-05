@@ -1,0 +1,3 @@
+:root { color-scheme: dark; }
+* { box-sizing: border-box; }
+body { margin: 0; background: #12141c; color: #e8eaf0; font-family: system-ui, sans-serif; line-height: 1.5; }
