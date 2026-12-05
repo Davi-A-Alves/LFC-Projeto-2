@@ -23,7 +23,8 @@ Back-end em Python (FastAPI) e front-end web (React + TypeScript), no mesmo form
 
 ## Formatos
 
-Gramática: uma regra por linha, `->` e `|`, não-terminais em maiúscula, `&` (ou `ε`) para vazio.
+Gramática: uma regra por linha, `->` (ou `→`) e `|`, não-terminais em maiúscula, `ε`, `λ`, `epsilon` ou `&` para vazio.
+Alternativa vazia entre `|` é erro (escreva ε); não-terminal sem regra também é erro.
 
     S -> a S b | &
 
@@ -56,3 +57,10 @@ Teste rápido: http://localhost:8000/docs
 Abra http://localhost:5173 e escolha a aba. Nas abas com simulação, a animação avança um passo por
 segundo (com botões de pausar e de passo a passo): o estado atual acende no desenho, a pilha aparece
 com o topo em cima e o resultado final fica verde (aceita) ou vermelho (rejeita).
+
+## Versão do Davi Malheiros
+
+Um colega do grupo, Davi Malheiros, fez um gerador aleatório de cadeias com GLC que roda direto no
+navegador, sem servidor (um único HTML). A versão original fica intacta em `versao-malheiros/index.html`.
+As ideias de interface dele (tema claro com cabeçalho em gradiente, cards, derivação numerada com
+não-terminais destacados, cards de conceitos, mensagens de erro claras) foram trazidas para o front principal.

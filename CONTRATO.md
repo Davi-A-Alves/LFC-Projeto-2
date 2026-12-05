@@ -5,9 +5,12 @@ Todas as respostas de erro de entrada: HTTP 400 com `{"detail": "mensagem em por
 
 ## Formato da gramática (texto)
 
-Uma regra por linha, `->` separa cabeça e corpo, `|` separa alternativas, símbolos separados por espaço
-ou colados (cada caractere é um símbolo). Não-terminal = letra maiúscula. `ε` ou `&` = vazio.
-A cabeça da primeira regra é a variável inicial.
+Uma regra por linha, `->` (ou `→`) separa cabeça e corpo, `|` separa alternativas, símbolos separados
+por espaço ou colados (cada caractere é um símbolo). Não-terminal = letra maiúscula.
+Vazio = `ε`, `λ`, `epsilon` ou `&`, sozinho na alternativa. A cabeça da primeira regra é a variável inicial.
+
+Erros (HTTP 400): alternativa vazia entre `|` (use ε); não-terminal usado no corpo sem regra
+(`O não terminal X aparece em uma regra, mas não tem produção.`).
 
     S -> a S b | &
     S -> A B
@@ -65,7 +68,10 @@ configurações (padrão 5000) para não travar com ε-ciclos.
 ### `POST /gerar`
 Corpo `{"gramatica": "...", "modo": "aleatorio" | "sistematico", "quantidade": 10, "max_tamanho": 8}` →
 
-    {"cadeias": ["", "ab", "aabb"], "derivacoes": [["S", "aSb", "ab"], ...]}
+    {"cadeias": ["", "ab", "aabb"], "derivacoes": [["S", "aSb", "ab"], ...], "interrompidas": 0}
+
+`interrompidas` (inteiro, opcional para o cliente): no modo aleatório, quantas tentativas estouraram o
+limite de profundidade e foram encerradas à força; no sistemático é sempre 0.
 
 Sistemático: busca em largura nas formas sentenciais (derivação mais à esquerda), sem repetir cadeias,
 até `quantidade` cadeias ou esgotar formas de tamanho ≤ `max_tamanho`. Aleatório: sorteia produções,

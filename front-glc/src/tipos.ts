@@ -35,6 +35,6 @@ export type RespostaApParaGlc = {
   variavel_inicial: string
 }
 export type RespostaSimular = { svg: string; simulacao: Simulacao }
-export type RespostaGerar = { cadeias: string[]; derivacoes: string[][] }
+export type RespostaGerar = { cadeias: string[]; derivacoes: string[][]; interrompidas?: number }
 
 export type ModoGeracao = 'aleatorio' | 'sistematico'

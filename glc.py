@@ -1,8 +1,9 @@
 """Gramática livre de contexto (GLC): classe, leitura de texto e limpeza.
 
-Formato do texto: uma regra por linha, `->` separa cabeça e corpo, `|` separa
-alternativas. Cada caractere (fora espaços) é um símbolo. Variável = letra
-maiúscula. `ε` ou `&` sozinho = cadeia vazia. A primeira cabeça é a inicial.
+Formato do texto: uma regra por linha, `->` ou `→` separa cabeça e corpo, `|`
+separa alternativas. Cada caractere (fora espaços) é um símbolo. Variável =
+letra maiúscula. `ε`, `λ`, `epsilon` ou `&` sozinho = cadeia vazia. A primeira
+cabeça é a inicial.
 
 Cada corpo é uma tupla de símbolos; a tupla vazia `()` é a cadeia vazia.
 """
@@ -116,6 +117,9 @@ class Gramatica:
         return g, self.inicial in anul
 
 
+VAZIOS = ("&", "ε", "λ", "epsilon")
+
+
 def _separar_regra(linha):
     for seta in ("->", "→"):
         if seta in linha:
@@ -148,14 +152,14 @@ def ler_gramatica(texto):
             alternativa = alternativa.strip()
             if alternativa == "":
                 raise ErroGramatica(
-                    f"Linha {numero}: alternativa vazia; escreva & ou ε para a cadeia vazia.")
-            if alternativa in ("&", "ε"):
+                    f"Linha {numero}: alternativa vazia; escreva ε para a cadeia vazia.")
+            if alternativa.lower() in VAZIOS:
                 simbolos = ()
             else:
                 simbolos = tuple(c for c in alternativa if not c.isspace())
-                if "&" in simbolos or "ε" in simbolos:
+                if any(v in simbolos for v in ("&", "ε", "λ")):
                     raise ErroGramatica(
-                        f"Linha {numero}: & ou ε só pode aparecer sozinho na alternativa.")
+                        f"Linha {numero}: & ou ε (ou λ, epsilon) só pode aparecer sozinho na alternativa.")
             for s in simbolos:
                 linhas_uso.setdefault(s, numero)
             if simbolos not in lista:
@@ -170,7 +174,7 @@ def ler_gramatica(texto):
     for v in sorted(variaveis):
         if v not in regras:
             raise ErroGramatica(
-                f"Linha {linhas_uso[v]}: a variável {v} é usada mas não tem regra.")
+                f"O não terminal {v} aparece em uma regra, mas não tem produção.")
     terminais = {s for cs in regras.values() for c in cs for s in c
                  if s not in variaveis}
     return Gramatica(variaveis, terminais, regras, inicial)

@@ -85,6 +85,13 @@ def _alturas(g):
 
 def gerar_aleatorio(g, quantidade, max_profundidade):
     """Devolve (cadeias, derivacoes) sorteadas, sem repetir cadeias."""
+    cadeias, derivacoes, _ = gerar_aleatorio_contando(g, quantidade, max_profundidade)
+    return cadeias, derivacoes
+
+
+def gerar_aleatorio_contando(g, quantidade, max_profundidade):
+    """Como gerar_aleatorio, mas devolve também quantas tentativas estouraram
+    o limite de profundidade (e precisaram ser encerradas à força)."""
     altura = _alturas(g)
 
     def custo(corpo):
@@ -92,8 +99,9 @@ def gerar_aleatorio(g, quantidade, max_profundidade):
 
     cadeias, derivacoes = [], []
     vistas = set()
+    interrompidas = 0
     if altura[g.inicial] == INFINITO:
-        return cadeias, derivacoes
+        return cadeias, derivacoes, interrompidas
     for _ in range(quantidade * 30 + 30):
         if len(cadeias) >= quantidade:
             break
@@ -112,9 +120,11 @@ def gerar_aleatorio(g, quantidade, max_profundidade):
             forma = forma[:pos] + corpo + forma[pos + 1:]
             derivacao.append(_texto_forma(forma, g))
             passos += 1
+        if passos > max_profundidade:
+            interrompidas += 1
         cadeia = _cadeia(forma, g)
         if cadeia not in vistas:
             vistas.add(cadeia)
             cadeias.append(cadeia)
             derivacoes.append(derivacao)
-    return cadeias, derivacoes
+    return cadeias, derivacoes, interrompidas

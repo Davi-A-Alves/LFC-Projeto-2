@@ -7,7 +7,7 @@ import unittest
 
 from ap import AP, ErroAP, simular
 from conversoes import ap_para_glc, glc_para_ap
-from gerador import gerar_aleatorio, gerar_sistematico
+from gerador import gerar_aleatorio, gerar_aleatorio_contando, gerar_sistematico
 from glc import ErroGramatica, ler_gramatica
 from visual import para_dot
 
@@ -49,13 +49,19 @@ class TestGramatica(unittest.TestCase):
         g = ler_gramatica("S -> a S b | &")
         self.assertEqual(ler_gramatica(g.para_texto()).regras, g.regras)
 
+    def test_seta_unicode_e_vazios(self):
+        for texto in ["S → aSb | ε", "S -> aSb | λ", "S → aSb | epsilon", "S -> aSb | &",
+                      "S -> aSb | EPSILON"]:
+            self.assertEqual(ler_gramatica(texto).regras["S"], [("a", "S", "b"), ()], texto)
+
     def test_erros(self):
         for texto, trecho in [
             ("", "vazia"),
             ("S a b", "->"),
             ("s -> a", "maiúscula"),
             ("S -> a |", "vazia"),
-            ("S -> a A", "não tem regra"),
+            ("S -> a A", "O não terminal A aparece em uma regra, mas não tem produção."),
+            ("S -> a | | b", "ε"),
             ("S -> a & b", "sozinho"),
         ]:
             with self.assertRaises(ErroGramatica, msg=texto) as c:
@@ -144,6 +150,13 @@ class TestGerador(unittest.TestCase):
             n = len(c) // 2
             self.assertEqual(c, "a" * n + "b" * n)
         self.assertEqual(len(cadeias), len(derivacoes))
+
+    def test_aleatorio_conta_interrompidas(self):
+        g = ler_gramatica("S -> a S | &")
+        _, _, curtas = gerar_aleatorio_contando(g, 5, 0)
+        self.assertGreater(curtas, 0)
+        _, _, folgado = gerar_aleatorio_contando(g, 5, 1000)
+        self.assertEqual(folgado, 0)
 
 
 class TestEquivalencia(unittest.TestCase):

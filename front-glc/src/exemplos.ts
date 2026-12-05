@@ -2,6 +2,7 @@ import type { AP } from './tipos'
 
 export const EXEMPLOS_GLC = [
   { nome: 'aⁿbⁿ', texto: 'S -> a S b | &' },
+  { nome: '(a|b)*', texto: 'S → aS | bS | ε' },
   { nome: 'parênteses', texto: 'S -> ( S ) S | &' },
   { nome: 'palíndromos', texto: 'S -> a S a | b S b | a | b | &' },
 ]

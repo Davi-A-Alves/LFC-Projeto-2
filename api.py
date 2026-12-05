@@ -11,7 +11,7 @@ from pydantic import BaseModel, Field
 
 from ap import AP, ErroAP, simular
 from conversoes import ap_para_glc, glc_para_ap
-from gerador import gerar_aleatorio, gerar_sistematico
+from gerador import gerar_aleatorio_contando, gerar_sistematico
 from glc import ErroGramatica, ler_gramatica
 from visual import para_dot
 
@@ -107,8 +107,10 @@ def rota_simular(corpo: SimularIn):
 @app.post("/gerar")
 def rota_gerar(corpo: GerarIn):
     g = ler_gramatica(corpo.gramatica)
+    interrompidas = 0
     if corpo.modo == "aleatorio":
-        cadeias, derivacoes = gerar_aleatorio(g, corpo.quantidade, corpo.max_tamanho)
+        cadeias, derivacoes, interrompidas = gerar_aleatorio_contando(
+            g, corpo.quantidade, corpo.max_tamanho)
     else:
         cadeias, derivacoes = gerar_sistematico(g, corpo.quantidade, corpo.max_tamanho)
-    return {"cadeias": cadeias, "derivacoes": derivacoes}
+    return {"cadeias": cadeias, "derivacoes": derivacoes, "interrompidas": interrompidas}

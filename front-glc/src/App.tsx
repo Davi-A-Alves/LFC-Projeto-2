@@ -15,24 +15,32 @@ const ABAS = [
 export default function App() {
   const [aba, setAba] = useState('glc-ap')
   return (
-    <main className="app">
-      <h1>LFC – Gramáticas Livres de Contexto e Autômatos de Pilha</h1>
-      <nav className="abas" aria-label="Seções">
-        {ABAS.map((a) => (
-          <button
-            key={a.id}
-            className={a.id === aba ? 'aba ativa' : 'aba'}
-            aria-current={a.id === aba}
-            onClick={() => setAba(a.id)}
-          >
-            {a.nome}
-          </button>
-        ))}
-      </nav>
-      {aba === 'glc-ap' && <AbaGlcParaAp />}
-      {aba === 'ap-glc' && <AbaApParaGlc />}
-      {aba === 'sim' && <AbaSimulador />}
-      {aba === 'ger' && <AbaGerador />}
-    </main>
+    <>
+      <header className="hero-topo">
+        <div className="hero">
+          <p className="eyebrow">Linguagens Formais e Computabilidade</p>
+          <h1>Gramáticas livres de contexto e autômatos de pilha</h1>
+          <p>Converta GLC e AP, simule cadeias passo a passo e gere palavras de uma gramática.</p>
+        </div>
+      </header>
+      <main className="app">
+        <nav className="abas" aria-label="Seções">
+          {ABAS.map((a) => (
+            <button
+              key={a.id}
+              className={a.id === aba ? 'aba ativa' : 'aba'}
+              aria-current={a.id === aba}
+              onClick={() => setAba(a.id)}
+            >
+              {a.nome}
+            </button>
+          ))}
+        </nav>
+        {aba === 'glc-ap' && <AbaGlcParaAp />}
+        {aba === 'ap-glc' && <AbaApParaGlc />}
+        {aba === 'sim' && <AbaSimulador />}
+        {aba === 'ger' && <AbaGerador />}
+      </main>
+    </>
   )
 }
