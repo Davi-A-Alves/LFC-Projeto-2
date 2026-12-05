@@ -1,0 +1,16 @@
+{
+  "estados": ["q0", "q1", "q2", "q3"],
+  "alfabeto": ["a", "b"],
+  "alfabeto_pilha": ["$", "A", "B"],
+  "inicial": "q0",
+  "finais": ["q3"],
+  "transicoes": [
+    {"de": "q0", "le": "",  "desempilha": "",  "empilha": "$", "para": "q1"},
+    {"de": "q1", "le": "a", "desempilha": "",  "empilha": "A", "para": "q1"},
+    {"de": "q1", "le": "b", "desempilha": "",  "empilha": "B", "para": "q1"},
+    {"de": "q1", "le": "",  "desempilha": "",  "empilha": "",  "para": "q2"},
+    {"de": "q2", "le": "a", "desempilha": "A", "empilha": "",  "para": "q2"},
+    {"de": "q2", "le": "b", "desempilha": "B", "empilha": "",  "para": "q2"},
+    {"de": "q2", "le": "",  "desempilha": "$", "empilha": "",  "para": "q3"}
+  ]
+}
